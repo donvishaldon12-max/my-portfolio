@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nitya Garg | Dynamic Portfolio</title>
+  <style>
+    /* Global Variables & Reset */
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --secondary: #06b6d4;
+      --accent: #f43f5e;
+      --bg-dark: #090d16;
+      --card-bg: rgba(21, 30, 49, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Interactive Dynamic Mouse Glow */
+    .bg-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(6, 182, 212, 0.1) 40%, rgba(0,0,0,0) 70%);
+      z-index: -1;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Navigation */
+    header {
+      background: rgba(9, 13, 22, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2rem;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    /* DYNAMIC ABOUT / HERO SECTION */
+    .hero {
+      text-align: center;
+      padding: 8rem 2rem 6rem;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Interactive Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.2rem;
+      border-radius: 30px;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--secondary);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+
+    .status-badge:hover {
+      transform: scale(1.05);
+      background: rgba(99, 102, 241, 0.25);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+    }
+
+    .typing-container {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--secondary);
+      min-height: 2.2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    /* Typing Cursor Animation */
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.8rem;
+      background-color: var(--primary);
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 2.5rem;
+    }
+
+    /* Interactive Dynamic Greeting Button */
+    .greeting-btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .greeting-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.6);
+    }
+
+    /* Section Structure */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    /* Skills Cards */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .skill-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    /* Projects Cards */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    /* Contact Form */
+    .contact-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.85rem;
+      background: rgba(9, 13, 22, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: white;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem;
+      border-top: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic Cursor Follower Glow -->
+  <div class="bg-glow" id="mouseGlow"></div>
+
+  <header>
+    <nav>
+      <div class="logo">Nitya Garg</div>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- JS ENHANCED ABOUT SECTION -->
+  <div class="hero" id="about">
+    
+    <!-- JS Interactive Toggle Badge -->
+    <div class="status-badge" id="statusBadge" onclick="toggleStatus()">
+      <span class="pulse-dot"></span>
+      <span id="badgeText">Status: Learning & Building</span>
+    </div>
+
+    <h1 id="greetingHeading">Hello, I'm Nitya Garg</h1>
+    
+    <!-- JS Dynamic Typing Effect -->
+    <div class="typing-container">
+      <span id="typedText"></span><span class="cursor"></span>
+    </div>
+
+    <p>I am a passionate aspiring web developer dedicated to building responsive, clean, and modern websites using HTML, CSS, and JavaScript.</p>
+    
+    <!-- JS Time-Aware Interactive Button -->
+    <button class="greeting-btn" onclick="sayHello()">Click to Say Hi 👋</button>
+  </div>
+
+  <!-- Skills Section -->
+  <section id="skills">
+    <h2 class="section-title">Skills</h2>
+    <div class="skills-grid">
+      <div class="skill-card"><h3>HTML</h3><p>Semantic & structured markup.</p></div>
+      <div class="skill-card"><h3>CSS</h3><p>Modern flexbox/grid layout design.</p></div>
+      <div class="skill-card"><h3>JavaScript</h3><p>Dynamic features & DOM logic.</p></div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects">
+    <h2 class="section-title">Projects</h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <h3>Interactive To-Do App</h3>
+        <p>A functional app to manage daily task lists dynamically with local storage.</p>
+      </div>
+      <div class="project-card">
+        <h3>Interactive Quiz App</h3>
+        <p>A multiple-choice dynamic quiz platform built with dynamic JS DOM rendering.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <h2 class="section-title">Contact & Feedback</h2>
+    <div class="contact-container">
+      <form id="feedbackForm">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" placeholder="Your Name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="Your Email" required>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" rows="4" placeholder="Your Message" required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Nitya Garg. Built with HTML, CSS, & JavaScript.</p>
+  </footer>
+
+  <!-- JS LOGIC FOR ABOUT SECTION -->
+  <script>
+    // 1. DYNAMIC AUTO-TYPING EFFECT
+    const words = ["Web Developer Trainee", "Front-End Enthusiast", "UI/UX Learner", "Problem Solver"];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typedTextSpan = document.getElementById("typedText");
+
+    function typeEffect() {
+      const currentWord = words[wordIndex];
+      
+      if (isDeleting) {
+        typedTextSpan.textContent = currentWord.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typedTextSpan.textContent = currentWord.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typingSpeed = isDeleting ? 60 : 120;
+
+      if (!isDeleting && charIndex === currentWord.length) {
+        typingSpeed = 2000; // Pause at end of word
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        typingSpeed = 500; // Pause before typing next word
+      }
+
+      setTimeout(typeEffect, typingSpeed);
+    }
+
+    // Start typing on page load
+    document.addEventListener("DOMContentLoaded", typeEffect);
+
+
+    // 2. MOUSE TRACKING LIGHTING EFFECT
+    const glow = document.getElementById("mouseGlow");
+    document.addEventListener("mousemove", (e) => {
+      glow.style.left = e.clientX + "px";
+      glow.style.top = e.clientY + "px";
+    });
+
+
+    // 3. INTERACTIVE BADGE TOGGLE
+    let isAvailable = false;
+    function toggleStatus() {
+      const badgeText = document.getElementById("badgeText");
+      isAvailable = !isAvailable;
+      if (isAvailable) {
+        badgeText.textContent = "Status: Open for Collaboration! 🚀";
+      } else {
+        badgeText.textContent = "Status: Learning & Building 💻";
+      }
+    }
+
+
+    // 4. TIME-AWARE INTERACTIVE GREETING
+    function sayHello() {
+      const hour = new Date().getHours();
+      let greeting = "Hello";
+      
+      if (hour < 12) greeting = "Good Morning";
+      else if (hour < 18) greeting = "Good Afternoon";
+      else greeting = "Good Evening";
+
+      alert(`${greeting}! Thanks for stopping by my portfolio. - Nitya Garg`);
+    }
+  </script>
+</body>
+</html>
